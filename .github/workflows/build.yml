@@ -1,0 +1,43 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
+
+      - name: 로직 단위테스트 + APK 빌드
+        run: gradle --no-daemon testReleaseUnitTest assembleRelease
+
+      - name: APK 이름 정리
+        run: cp app/build/outputs/apk/release/app-release.apk bus-alarm.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bus-alarm-apk
+          path: bus-alarm.apk
+
+      - name: 휴대폰에서 받을 수 있게 릴리스로 게시
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.${{ github.run_number }}
+          name: 버스 알림 v1.${{ github.run_number }}
+          body: 휴대폰에서 bus-alarm.apk를 눌러 내려받아 설치하세요.
+          files: bus-alarm.apk
