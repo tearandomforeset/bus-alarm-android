@@ -15,23 +15,28 @@ android {
         versionName = "1.0"
     }
 
-    // 개인 설치용 고정 서명키: 빌드마다 같은 키라서 새 버전을 덮어 설치할 수 있다.
+    // release 서명키는 저장소에 두지 않는다. GitHub Actions가 Secrets에서 키를 받아
+    // 환경변수(KEYSTORE_FILE 등)로 넘겨준다. 환경변수가 없으면(예: 로컬 빌드)
+    // 서명 없는 release APK를 만든다. debug는 Android 기본 debug 키를 쓴다.
+    val keystoreFile: String? = System.getenv("KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
+
     signingConfigs {
-        create("fixed") {
-            storeFile = file("busalarm.keystore")
-            storePassword = "busalarm"
-            keyAlias = "busalarm"
-            keyPassword = "busalarm"
+        if (keystoreFile != null) {
+            create("release") {
+                storeFile = file(keystoreFile)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
         }
     }
 
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("fixed")
-        }
-        getByName("debug") {
-            signingConfig = signingConfigs.getByName("fixed")
+            if (keystoreFile != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

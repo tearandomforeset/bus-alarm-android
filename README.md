@@ -30,6 +30,7 @@
 1. 휴대폰 브라우저로 이 저장소의 **Releases**(오른쪽 또는 아래쪽)에서 최신 버전의 `bus-alarm.apk`를 누릅니다.
 2. 설치할 때 "출처를 알 수 없는 앱"을 허용합니다(Chrome 또는 내 파일 앱에 대해).
 3. 새 버전은 같은 방법으로 받아 덮어 설치하면 됩니다. 설정과 즐겨찾기가 유지됩니다.
+   - 단, **v1.1 이하에서 v1.2 이상으로 올릴 때는** 서명키가 바뀌어 덮어 설치가 되지 않습니다. 기존 앱을 삭제한 뒤 설치하고 인증키·도시·즐겨찾기를 다시 설정하세요.
 
 ## 3. 처음 설정
 
@@ -58,4 +59,9 @@
 
 - `Logic.kt` 판정 로직(순수 Kotlin, `LogicTest.kt`로 단위테스트) · `Tago.kt` API 호출 · `WatchService.kt` 감시 서비스 · `MainActivity.kt` 화면 · `Store.kt` 저장
 - GitHub에 push하면 Actions가 단위테스트 → APK 빌드 → Releases 게시까지 자동으로 합니다.
-- `app/busalarm.keystore`는 개인 설치용 고정 서명키입니다. 빌드가 바뀌어도 덮어 설치가 되도록 저장소에 넣어 두었습니다. 플레이스토어 배포용이 아닙니다.
+- **서명키는 저장소에 없습니다.** Actions가 빌드할 때 GitHub Secrets에서 받아 씁니다. 늘 같은 키로 서명하므로 새 버전을 덮어 설치할 수 있습니다.
+  - 필요한 Secrets(Settings → Secrets and variables → Actions): `KEYSTORE_BASE64`(keystore 파일을 base64로 바꾼 한 줄), `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`
+  - Secrets가 비어 있으면 워크플로가 빌드 전에 멈춥니다. 서명 안 된 APK는 게시되지 않습니다.
+  - 로컬에서 빌드하면 환경변수 `KEYSTORE_FILE`이 없으므로 서명 없는 release APK가 만들어집니다.
+  - 키 원본(keystore 파일)과 비밀번호는 저장소 밖에 보관합니다. 키를 바꾸면 휴대폰의 앱을 삭제하고 다시 설치해야 합니다.
+- v1.1까지 쓰던 `app/busalarm.keystore`는 공개 저장소에 노출되어 폐기했습니다(git 기록에는 남아 있지만 더 이상 쓰지 않습니다).
