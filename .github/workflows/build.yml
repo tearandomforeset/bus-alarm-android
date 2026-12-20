@@ -61,7 +61,9 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk bus-alarm.apk
           # minSdk 26이라 v1(jar) 서명이 없으므로 keytool 대신 apksigner로 확인한다.
           APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
-          "$APKSIGNER" verify --print-certs bus-alarm.apk | grep -E "Signer #1 certificate (DN|SHA-256)"
+          # 서명이 없거나 깨졌으면 verify가 실패해 단계가 중단된다. 인증서 정보는 기록용으로만 출력한다.
+          "$APKSIGNER" verify --verbose --print-certs bus-alarm.apk > apksigner.txt
+          grep -E "Verified using|certificate (DN|SHA-256)" apksigner.txt || cat apksigner.txt
 
       - uses: actions/upload-artifact@v4
         with:
